@@ -123,8 +123,8 @@ describe('SSH Connection Manager', () => {
     manager.scheduleStatusCollection = originalScheduleStatusCollection;
   });
 
-  describe('配置管理', () => {
-    it('应该正确初始化并设置配置', () => {
+  describe('Configuration management', () => {
+    it('should correctly initialize and set configuration', () => {
       const configs = {
         dev: createPasswordConfig({ name: 'dev' }),
       };
@@ -135,7 +135,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(config.username, 'devuser');
     });
 
-    it('应该能够获取所有服务器信息', () => {
+    it('should be able to retrieve all server information', () => {
       const configs = {
         dev: createPasswordConfig({ name: 'dev' }),
         prod: createPasswordConfig({
@@ -154,7 +154,7 @@ describe('SSH Connection Manager', () => {
       assert.ok(allInfos.find((c) => c.name === 'prod'));
     });
 
-    it('应该能够通过名称获取配置', () => {
+    it('should be able to get configuration by name', () => {
       manager.setConfig({
         dev: createPasswordConfig({ name: 'dev' }),
       });
@@ -164,14 +164,14 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(config.host, '192.168.1.100');
     });
 
-    it('获取不存在的配置应抛出错误', () => {
+    it('should throw an error when getting a non-existent configuration', () => {
       manager.setConfig({});
       assert.throws(() => {
         manager.getConfig('nonexistent');
       }, /not set/);
     });
 
-    it('无效的命令正则应在配置阶段抛出错误', () => {
+    it('should throw an error at configuration stage for invalid command regex', () => {
       assert.throws(() => {
         manager.setConfig({
           dev: createPasswordConfig({
@@ -183,8 +183,8 @@ describe('SSH Connection Manager', () => {
     });
   });
 
-  describe('服务器信息', () => {
-    it('初始状态应该是未连接', () => {
+  describe('Server information', () => {
+    it('initial status should be disconnected', () => {
       manager.setConfig({
         dev: createPasswordConfig({ name: 'dev' }),
       });
@@ -196,7 +196,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(devInfo.connected, false);
     });
 
-    it('服务器信息应包含正确的连接参数', () => {
+    it('server information should contain the correct connection parameters', () => {
       manager.setConfig({
         dev: createPasswordConfig({
           name: 'dev',
@@ -212,7 +212,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(devInfo.username, 'devuser');
     });
 
-    it('应允许配置的本地路径用于传输', () => {
+    it('should allow configured local paths for file transfer', () => {
       manager.setConfig({
         dev: createPasswordConfig({
           name: 'dev',
@@ -224,7 +224,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(manager.validateLocalPath('/tmp/test.txt'), '/tmp/test.txt');
     });
 
-    it('本地允许路径应按连接隔离', () => {
+    it('local allowed paths should be isolated per connection', () => {
       const firstRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ssh-mcp-first-'));
       const secondRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ssh-mcp-second-'));
 
@@ -252,7 +252,7 @@ describe('SSH Connection Manager', () => {
       }
     });
 
-    it('本地路径校验应拒绝通过符号链接逃出允许目录', () => {
+    it('local path validation should reject escaping the allowed directory via symlinks', () => {
       const allowedRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ssh-mcp-allowed-'));
       const outsideRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ssh-mcp-outside-'));
       const outsideFile = path.join(outsideRoot, 'secret.txt');
@@ -279,7 +279,7 @@ describe('SSH Connection Manager', () => {
       }
     });
 
-    it('未配置 allowedRemotePaths 时 validateRemotePath 放行绝对路径', () => {
+    it('validateRemotePath should allow absolute paths when allowedRemotePaths is not configured', () => {
       manager.setConfig({
         dev: createPasswordConfig({ name: 'dev' }),
       });
@@ -287,7 +287,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(manager.validateRemotePath('/tmp/a.txt', 'dev'), '/tmp/a.txt');
     });
 
-    it('validateRemotePath 拒绝相对路径', () => {
+    it('validateRemotePath should reject relative paths', () => {
       manager.setConfig({
         dev: createPasswordConfig({ name: 'dev' }),
       });
@@ -298,7 +298,7 @@ describe('SSH Connection Manager', () => {
       );
     });
 
-    it('validateRemotePath 拒绝空串与 null byte', () => {
+    it('validateRemotePath should reject empty strings and null bytes', () => {
       manager.setConfig({
         dev: createPasswordConfig({ name: 'dev' }),
       });
@@ -313,7 +313,7 @@ describe('SSH Connection Manager', () => {
       );
     });
 
-    it('配置 allowedRemotePaths 后只允许前缀匹配的路径', () => {
+    it('should only allow paths matching the configured allowedRemotePaths prefixes', () => {
       manager.setConfig({
         dev: createPasswordConfig({
           name: 'dev',
@@ -340,7 +340,7 @@ describe('SSH Connection Manager', () => {
       );
     });
 
-    it('validateRemotePath 归一化 .. 并据此做边界判断', () => {
+    it('validateRemotePath should normalize .. segments and enforce boundaries accordingly', () => {
       manager.setConfig({
         dev: createPasswordConfig({
           name: 'dev',
@@ -355,8 +355,8 @@ describe('SSH Connection Manager', () => {
     });
   });
 
-  describe('默认连接名称', () => {
-    it('应该使用第一个配置作为默认名称', () => {
+  describe('Default connection name', () => {
+    it('should use the first configuration as the default name', () => {
       manager.setConfig({
         first: createPasswordConfig({ name: 'first', host: '1.1.1.1', username: 'user1', password: 'pass1' }),
         second: createPasswordConfig({ name: 'second', host: '2.2.2.2', username: 'user2', password: 'pass2' }),
@@ -366,7 +366,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(config.host, '1.1.1.1');
     });
 
-    it('应该支持指定默认连接名称', () => {
+    it('should support specifying the default connection name', () => {
       manager.setConfig(
         {
           first: createPasswordConfig({ name: 'first', host: '1.1.1.1', username: 'user1', password: 'pass1' }),
@@ -380,8 +380,8 @@ describe('SSH Connection Manager', () => {
     });
   });
 
-  describe('安全边界', () => {
-    it('状态采集命令不应绕过命令白名单', async () => {
+  describe('Security boundaries', () => {
+    it('status collection commands should not bypass the command whitelist', async () => {
       const originalRunCommandInternal = manager.runCommandInternal;
       const seenCalls = [];
 
@@ -416,7 +416,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(manager.statusCache.get('dev').reachable, true);
     });
 
-    it('SOCKS 代理应传递认证信息并脱敏日志', async () => {
+    it('SOCKS proxy should forward authentication credentials and redact them from logs', async () => {
       const originalCreateConnection = SocksClient.createConnection;
       const originalLog = Logger.log;
       const logs = [];
@@ -453,7 +453,7 @@ describe('SSH Connection Manager', () => {
       }
     });
 
-    it('connectAll 应尝试所有连接后再汇总失败', async () => {
+    it('connectAll should attempt all connections before aggregating failures', async () => {
       const originalConnect = manager.connect;
       const attempted = [];
 
@@ -482,7 +482,7 @@ describe('SSH Connection Manager', () => {
   });
 
   describe('Shell transport', () => {
-    it('shell 模式连接初始化会进入 ready 流程', async () => {
+    it('shell mode connection initialization should enter the ready flow', async () => {
       const channel = new FakeShellChannel();
       channel.on('write', (payload) => {
         const readyId = extractMarkerId(payload, '__MCP_READY__');
@@ -515,7 +515,7 @@ describe('SSH Connection Manager', () => {
       assert.ok(channel.writes.some((payload) => payload.includes('__MCP_READY__')));
     });
 
-    it('shell 模式命令按队列串行执行', async () => {
+    it('shell mode commands should execute serially in a queue', async () => {
       const channel = new FakeShellChannel();
       const commandIds = [];
 
@@ -565,7 +565,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(await secondPromise, 'second');
     });
 
-    it('shell 模式能正确提取 marker 间的输出', async () => {
+    it('shell mode should correctly extract output between markers', async () => {
       const channel = new FakeShellChannel();
       let seenScript = '';
 
@@ -616,7 +616,7 @@ describe('SSH Connection Manager', () => {
       assert.match(seenScript, /cd -- '\/tmp\/work dir' && \{ printf "hello\\nwarning\\n"; \}/);
     });
 
-    it('shell 模式会清理 ANSI 和终端标题噪音', async () => {
+    it('shell mode should strip ANSI codes and terminal title noise', async () => {
       const channel = new FakeShellChannel();
 
       channel.on('write', (payload) => {
@@ -658,7 +658,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(result, 'hello\nworld');
     });
 
-    it('shell 模式会剥离开头残留的 BEGIN marker', async () => {
+    it('shell mode should strip a leading residual BEGIN marker', async () => {
       const channel = new FakeShellChannel();
 
       channel.on('write', (payload) => {
@@ -700,7 +700,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(result, 'hello');
     });
 
-    it('shell 模式能正确识别非零退出码', async () => {
+    it('shell mode should correctly detect non-zero exit codes', async () => {
       const channel = new FakeShellChannel();
 
       channel.on('write', (payload) => {
@@ -743,7 +743,7 @@ describe('SSH Connection Manager', () => {
       );
     });
 
-    it('shell 模式超时会返回固定错误', async () => {
+    it('shell mode timeout should return a fixed error', async () => {
       const channel = new FakeShellChannel();
 
       channel.on('write', (payload) => {
@@ -784,7 +784,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(manager.getAllServerInfos()[0].connected, false);
     });
 
-    it('shell 模式下 upload/download 返回 UNSUPPORTED_IN_SHELL_MODE', async () => {
+    it('shell mode upload/download should return UNSUPPORTED_IN_SHELL_MODE', async () => {
       manager.setConfig({
         shell: createPasswordConfig({
           transportMode: 'shell',
@@ -812,7 +812,7 @@ describe('SSH Connection Manager', () => {
   });
 
   describe('Exec transport regression', () => {
-    it('exec 模式原有行为不变', async () => {
+    it('exec mode original behavior should remain unchanged', async () => {
       const stream = new FakeExecStream();
       const client = new FakeClient({
         onConnect: () => setImmediate(() => client.emit('ready')),
@@ -843,7 +843,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(client.execCalls.length, 1);
     });
 
-    it('exec 模式应用 commandTemplate 包裹命令', async () => {
+    it('exec mode should apply commandTemplate to wrap commands', async () => {
       const stream = new FakeExecStream();
       const client = new FakeClient({
         onConnect: () => setImmediate(() => client.emit('ready')),
@@ -875,7 +875,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(result, 'file.txt');
     });
 
-    it('commandTemplate 会安全包裹含单引号的工作目录', async () => {
+    it('commandTemplate should safely wrap a working directory containing single quotes', async () => {
       const stream = new FakeExecStream();
       const client = new FakeClient({
         onConnect: () => setImmediate(() => client.emit('ready')),
@@ -907,7 +907,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(result, 'done');
     });
 
-    it('exec 模式无 directory 时 commandTemplate 仅包裹原始命令', async () => {
+    it('exec mode commandTemplate should only wrap the raw command when no directory is provided', async () => {
       const stream = new FakeExecStream();
       const client = new FakeClient({
         onConnect: () => setImmediate(() => client.emit('ready')),
@@ -936,7 +936,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(result, 'root');
     });
 
-    it('commandTemplate 不解释 $& 等 replace 特殊序列', async () => {
+    it('commandTemplate should not interpret $& and other replace special sequences', async () => {
       const stream = new FakeExecStream();
       const client = new FakeClient({
         onConnect: () => setImmediate(() => client.emit('ready')),
@@ -965,7 +965,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(result, 'ok');
     });
 
-    it('directory 中的命令替换字符不会被 shell 展开', async () => {
+    it('command substitution characters in directory should not be expanded by the shell', async () => {
       const stream = new FakeExecStream();
       const client = new FakeClient({
         onConnect: () => setImmediate(() => client.emit('ready')),
@@ -996,7 +996,7 @@ describe('SSH Connection Manager', () => {
       assert.strictEqual(result, 'done');
     });
 
-    it('directory 中的单引号会被正确转义', async () => {
+    it('single quotes in directory should be correctly escaped', async () => {
       const stream = new FakeExecStream();
       const client = new FakeClient({
         onConnect: () => setImmediate(() => client.emit('ready')),

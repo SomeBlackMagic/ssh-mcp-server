@@ -15,10 +15,10 @@ interface HostBlock {
 }
 
 /**
- * 查找 SSH 配置文件中指定主机别名的配置
- * @param hostAlias 主机别名
- * @param configFilePath 配置文件路径，默认为 ~/.ssh/config
- * @returns 解析后的配置项，未找到返回 null
+ * Look up the configuration for a given host alias in the SSH config file.
+ * @param hostAlias Host alias to look up
+ * @param configFilePath Path to the config file, defaults to ~/.ssh/config
+ * @returns Parsed config entry, or null if not found
  */
 export function lookupSshConfig(
   hostAlias: string,
@@ -26,12 +26,12 @@ export function lookupSshConfig(
 ): SshConfigEntry | null {
   const configPath = configFilePath || path.join(os.homedir(), '.ssh', 'config');
 
-  // 默认路径不存在时静默返回 null
+  // Silently return null when default path does not exist
   if (!configFilePath && !fs.existsSync(configPath)) {
     return null;
   }
 
-  // 显式指定路径不存在时抛错
+  // Throw when explicitly specified path does not exist
   if (configFilePath && !fs.existsSync(configPath)) {
     throw new Error(`SSH config file not found: ${configPath}`);
   }
@@ -41,10 +41,10 @@ export function lookupSshConfig(
 }
 
 /**
- * 解析 SSH 配置文件
+ * Parse SSH config file
  */
 function parseConfigFile(filePath: string, visited: Set<string>): HostBlock[] {
-  // 防止循环引用
+  // Prevent circular references
   const realPath = fs.realpathSync(filePath);
   if (visited.has(realPath)) {
     return [];
@@ -57,7 +57,7 @@ function parseConfigFile(filePath: string, visited: Set<string>): HostBlock[] {
   let currentBlock: HostBlock | null = null;
 
   for (let line of lines) {
-    // 移除注释和前后空白
+    // Remove comments and trim whitespace
     const commentIndex = line.indexOf('#');
     if (commentIndex !== -1) {
       line = line.substring(0, commentIndex);
@@ -66,7 +66,7 @@ function parseConfigFile(filePath: string, visited: Set<string>): HostBlock[] {
 
     if (!line) continue;
 
-    // 解析 Include 指令
+    // Parse Include directive
     if (line.toLowerCase().startsWith('include ')) {
       if (currentBlock) {
         blocks.push(currentBlock);
@@ -82,7 +82,7 @@ function parseConfigFile(filePath: string, visited: Set<string>): HostBlock[] {
       continue;
     }
 
-    // 解析 Host 行
+    // Parse Host line
     if (line.toLowerCase().startsWith('host ')) {
       if (currentBlock) {
         blocks.push(currentBlock);
@@ -95,7 +95,7 @@ function parseConfigFile(filePath: string, visited: Set<string>): HostBlock[] {
       continue;
     }
 
-    // 解析配置项
+    // Parse config entry
     if (!currentBlock) {
       currentBlock = {
         patterns: ['*'],
@@ -108,7 +108,7 @@ function parseConfigFile(filePath: string, visited: Set<string>): HostBlock[] {
       const key = line.substring(0, spaceIndex).toLowerCase();
       const value = line.substring(spaceIndex + 1).trim();
 
-      // 只保存第一次出现的值（SSH first-match-wins）
+      // Only store the first occurrence of each value (SSH first-match-wins)
       if (!currentBlock.config.has(key)) {
         currentBlock.config.set(key, value);
       }
@@ -123,31 +123,31 @@ function parseConfigFile(filePath: string, visited: Set<string>): HostBlock[] {
 }
 
 /**
- * 展开 Include 路径（支持 ~ 和通配符）
+ * Expand Include path (supports ~ and wildcards)
  */
 function expandIncludePath(pattern: string, baseDir: string): string[] {
-  // 展开 ~
+  // Expand ~
   if (pattern.startsWith('~/')) {
     pattern = path.join(os.homedir(), pattern.substring(2));
   } else if (pattern.startsWith('~')) {
-    // ~user 形式不支持，直接返回空
+    // ~user form is not supported, return empty
     return [];
   } else if (!path.isAbsolute(pattern)) {
-    // 相对路径相对于配置文件所在目录
+    // Relative paths are relative to the config file's directory
     pattern = path.join(baseDir, pattern);
   }
 
-  // 使用 glob 展开通配符
+  // Use glob to expand wildcards
   try {
-    // Node.js 22+ 支持 fs.globSync
+    // Node.js 22+ supports fs.globSync
     if (typeof fs.globSync === 'function') {
       return fs.globSync(pattern);
     }
   } catch (e) {
-    // glob 失败时静默跳过
+    // Silently skip on glob failure
   }
 
-  // 降级：无通配符时直接返回
+  // Fallback: return directly when no wildcards present
   if (!pattern.includes('*') && !pattern.includes('?')) {
     return [pattern];
   }
@@ -156,7 +156,7 @@ function expandIncludePath(pattern: string, baseDir: string): string[] {
 }
 
 /**
- * 匹配主机别名
+ * Match host alias
  */
 function matchHost(hostAlias: string, blocks: HostBlock[]): SshConfigEntry | null {
   const result: SshConfigEntry = {};
@@ -166,7 +166,7 @@ function matchHost(hostAlias: string, blocks: HostBlock[]): SshConfigEntry | nul
 
     if (!matched) continue;
 
-    // first-match-wins：只取第一个匹配到的值
+    // first-match-wins: only take the first matched value
     if (!result.hostName && block.config.has('hostname')) {
       result.hostName = block.config.get('hostname');
     }
@@ -223,7 +223,7 @@ function hostPatternMatches(hostAlias: string, pattern: string): boolean {
 }
 
 /**
- * 展开路径中的 ~
+ * Expand ~ in path
  */
 function expandTilde(filePath: string): string {
   if (filePath.startsWith('~/')) {

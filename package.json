@@ -1,7 +1,7 @@
 {
   "name": "@fangjunjie/ssh-mcp-server",
   "version": "1.8.2",
-  "description": "SSH-based MCP Server (基于 SSH 的 MCP 服务器)",
+  "description": "SSH-based MCP Server",
   "main": "build/index.js",
   "type": "module",
   "bin": {

@@ -1,65 +1,65 @@
 # 🔐 ssh-mcp-server
 
-基于 SSH 的 MCP (Model Context Protocol) 服务器，允许通过 MCP 协议远程执行 SSH 命令。
+An SSH-based MCP (Model Context Protocol) server that allows remote execution of SSH commands via the MCP protocol.
 
-[English Document](README.md) | 中文文档
+[English Document](README.md) | Chinese Document
 
-## 📝 项目介绍
+## 📝 Project Introduction
 
-ssh-mcp-server 是一个桥接工具，可以让 AI 助手等支持 MCP 协议的应用通过标准化接口执行远程 SSH 命令。这使得 AI 助手能够安全地操作远程服务器，执行命令并获取结果，而无需直接暴露 SSH 凭据给 AI 模型。
+ssh-mcp-server is a bridge tool that allows AI assistants and other MCP-protocol-compatible applications to execute remote SSH commands through a standardized interface. This enables AI assistants to securely operate remote servers, execute commands and retrieve results, without directly exposing SSH credentials to the AI model.
 
-欢迎加入微信交流群「Agent・Skill・MCP 技术交流社」：
+Welcome to join the WeChat exchange group "Agent・Skill・MCP Tech Community":
 
 ![wx_1.png](images/wx_1.png)
 
-> 微信扫码，回复“加群”即可。
+> Scan the QR code with WeChat and reply "join group".
 
-## ✨ 功能亮点
+## ✨ Feature Highlights
 
-- **🔒 安全连接**：支持多种安全的 SSH 连接方式，包括密码认证和私钥认证（支持带密码的私钥）
-- **🛡️ 命令安全控制**：通过灵活的黑白名单机制，精确控制允许执行的命令范围，防止危险操作
-- **🔄 标准化接口**：符合 MCP 协议规范，与支持该协议的 AI 助手无缝集成
-- **🚇 双传输模式**：同时支持 `exec` 和 `shell` 两种 transport，兼容直连主机与堡垒机或跳板机场景
-- **📂 文件传输**：支持双向文件传输功能，可上传本地文件到服务器或从服务器下载文件
-- **🔑 凭据隔离**：SSH 凭据完全在本地管理，不会暴露给 AI 模型，增强安全性
-- **🚀 即用即走**：使用 NPX 可直接运行，无需全局安装，方便快捷
+- **🔒 Secure Connection**: Supports multiple secure SSH connection methods, including password authentication and private key authentication (supports passphrase-protected keys)
+- **🛡️ Command Security Control**: Precisely control the range of executable commands through flexible whitelist/blacklist mechanisms, preventing dangerous operations
+- **🔄 Standardized Interface**: Complies with MCP protocol specifications, seamlessly integrating with AI assistants that support the protocol
+- **🚇 Dual Transport Modes**: Supports both `exec` and `shell` transports, compatible with direct host connections and bastion/jump server scenarios
+- **📂 File Transfer**: Supports bidirectional file transfer, upload local files to the server or download files from the server
+- **🔑 Credential Isolation**: SSH credentials are managed entirely locally and are never exposed to the AI model, enhancing security
+- **🚀 Ready to Use**: Can be run directly with NPX without global installation, convenient and fast
 
-## 📦 开源仓库
+## 📦 Open Source Repository
 
-GitHub：[https://github.com/classfang/ssh-mcp-server](https://github.com/classfang/ssh-mcp-server)
+GitHub: [https://github.com/classfang/ssh-mcp-server](https://github.com/classfang/ssh-mcp-server)
 
 NPM: [https://www.npmjs.com/package/@fangjunjie/ssh-mcp-server](https://www.npmjs.com/package/@fangjunjie/ssh-mcp-server)
 
-## 🛠️ 工具列表
+## 🛠️ Tool List
 
-| 工具 | 名称 | 描述 |
+| Tool | Name | Description |
 |---------|-----------|----------|
-| execute-command | 命令执行工具 | 在远程服务器上执行 SSH 命令并获取执行结果 |
-| upload | 文件上传工具 | 将本地文件上传到远程服务器指定位置 |
-| download | 文件下载工具 | 从远程服务器下载文件到本地指定位置 |
-| list-servers | 服务器列表工具 | 列出所有可用SSH服务器配置 |
+| execute-command | Command Execution Tool | Execute SSH commands on remote servers and retrieve results |
+| upload | File Upload Tool | Upload local files to a specified location on the remote server |
+| download | File Download Tool | Download files from the remote server to a specified local location |
+| list-servers | Server List Tool | List all available SSH server configurations |
 
-## 📚 使用方法
+## 📚 Usage
 
-### 0. 🤖 通过 AI Skill 快速配置（推荐）
+### 0. 🤖 Quick Configuration via AI Skill (Recommended)
 
-如果你使用支持 skill 的 AI 编程助手（如 Claude Code），可以直接使用内置的 **ssh-mcp-helper** skill 通过交互式问答完成安装和配置，无需手动编辑 JSON 文件。
+If you use an AI coding assistant that supports skills (such as Claude Code), you can use the built-in **ssh-mcp-helper** skill to complete installation and configuration through interactive Q&A, without manually editing JSON files.
 
-**使用方式：**
+**How to use:**
 
-1. 从本仓库 `skills/` 目录安装该 skill
-2. 告诉你的 AI 助手："帮我配置 ssh-mcp-server" 或 "给 Cursor 加一个 SSH MCP 连接"
-3. skill 会逐步引导你：检查 Node.js 环境 → 选择 MCP 客户端 → 选择认证方式 → 收集连接参数 → 生成并写入配置
+1. Install the skill from the `skills/` directory of this repository
+2. Tell your AI assistant: "Help me configure ssh-mcp-server" or "Add an SSH MCP connection to Cursor"
+3. The skill will guide you step by step: check Node.js environment → select MCP client → choose authentication method → collect connection parameters → generate and write configuration
 
-该 skill 支持下文所有场景（账号密码、私钥、SSH config 复用、SOCKS 代理、堡垒机、多连接、2FA、命令限制等），并自动生成格式正确的配置。
+This skill supports all scenarios described below (password, private key, SSH config reuse, SOCKS proxy, bastion hosts, multiple connections, 2FA, command restrictions, etc.) and automatically generates correctly formatted configurations.
 
 ---
 
-下面的章节按从简单到复杂的顺序排列，最简单的入门方式就是用账号密码连接服务器。直接复制对应场景下的 `mcp.json` 配置到你的 MCP 客户端即可使用。
+The sections below are arranged from simple to complex. The simplest way to get started is to connect to a server with a username and password. Just copy the `mcp.json` configuration for your scenario into your MCP client.
 
-> **⚠️ 重要提示**：在 MCP 配置文件中，每个命令行参数和其值必须是 `args` 数组中的独立元素。不要用空格将它们连接在一起。例如，使用 `"--host", "192.168.1.1"` 而不是 `"--host 192.168.1.1"`。
+> **⚠️ Important Note**: In the MCP configuration file, each command-line argument and its value must be separate elements in the `args` array. Do not join them with a space. For example, use `"--host", "192.168.1.1"` instead of `"--host 192.168.1.1"`.
 
-### 1. 🔑 账号密码（最简单）
+### 1. 🔑 Username & Password (Simplest)
 
 ```json
 {
@@ -79,7 +79,7 @@ NPM: [https://www.npmjs.com/package/@fangjunjie/ssh-mcp-server](https://www.npmj
 }
 ```
 
-### 2. 🔐 账号 + 私钥
+### 2. 🔐 Username + Private Key
 
 ```json
 {
@@ -99,7 +99,7 @@ NPM: [https://www.npmjs.com/package/@fangjunjie/ssh-mcp-server](https://www.npmj
 }
 ```
 
-### 3. 🔏 带密码的私钥
+### 3. 🔏 Private Key with Passphrase
 
 ```json
 {
@@ -120,9 +120,9 @@ NPM: [https://www.npmjs.com/package/@fangjunjie/ssh-mcp-server](https://www.npmj
 }
 ```
 
-### 4. 📋 复用 `~/.ssh/config`
+### 4. 📋 Reuse `~/.ssh/config`
 
-如果你已经在 `~/.ssh/config` 配置了主机别名，服务器会自动从中读取连接参数，`mcp.json` 里就不用再写一遍。
+If you have already configured host aliases in `~/.ssh/config`, the server will automatically read connection parameters from it, so you don't need to write them again in `mcp.json`.
 
 ```json
 {
@@ -139,7 +139,7 @@ NPM: [https://www.npmjs.com/package/@fangjunjie/ssh-mcp-server](https://www.npmj
 }
 ```
 
-假设你的 `~/.ssh/config` 包含：
+Assuming your `~/.ssh/config` contains:
 
 ```
 Host myserver
@@ -149,7 +149,7 @@ Host myserver
     IdentityFile ~/.ssh/id_rsa
 ```
 
-你也可以指定自定义的 SSH 配置文件路径：
+You can also specify a custom SSH config file path:
 
 ```json
 {
@@ -167,11 +167,11 @@ Host myserver
 }
 ```
 
-**注意**：命令行参数优先级高于 SSH 配置值。例如，如果你指定了 `--port 2222`，它会覆盖 SSH 配置中的端口。
+**Note**: Command-line arguments take priority over SSH config values. For example, if you specify `--port 2222`, it will override the port in the SSH config.
 
-### 5. 🌐 通过 SOCKS 代理连接
+### 5. 🌐 Connect via SOCKS Proxy
 
-当目标主机只能通过 SOCKS 代理访问时：
+When the target host is only accessible through a SOCKS proxy:
 
 ```json
 {
@@ -192,11 +192,11 @@ Host myserver
 }
 ```
 
-### 6. 📝 使用命令白名单 / 黑名单
+### 6. 📝 Using Command Whitelist / Blacklist
 
-通过 `--whitelist` 和 `--blacklist` 限制服务器允许执行的命令范围。多个模式之间用逗号分隔，每个模式都是一个正则表达式。**生产环境强烈建议配置**。
+Use `--whitelist` and `--blacklist` to restrict the range of commands the server is allowed to execute. Multiple patterns are separated by commas; each pattern is a regular expression. **Strongly recommended for production environments**.
 
-白名单示例（仅允许只读型查看命令）：
+Whitelist example (allow only read-only view commands):
 
 ```json
 {
@@ -217,7 +217,7 @@ Host myserver
 }
 ```
 
-黑名单示例（屏蔽危险命令）：
+Blacklist example (block dangerous commands):
 
 ```json
 {
@@ -238,11 +238,11 @@ Host myserver
 }
 ```
 
-> 注意：如果同时指定了白名单和黑名单，系统会先检查命令是否在白名单中，再检查是否在黑名单中，命令必须同时通过两项检查才能被执行。
+> Note: If both whitelist and blacklist are specified, the system first checks whether the command is in the whitelist, then checks whether it is in the blacklist. The command must pass both checks to be executed.
 
-### 7. 🧩 使用命令模板包裹命令
+### 7. 🧩 Using Command Templates to Wrap Commands
 
-`commandTemplate` 会把每条执行的命令套进一个模板里，适合切换用户（`su`）、放进容器、或经过跳板机的场景。当命令会作为 shell 参数传入时使用 `<quotedCommand>`，需要原样插入时使用 `<command>`；模板会**在目录 `cd` 拼接之后**应用，因此整个 `cd ... && <实际命令>` 都会被包裹起来。
+`commandTemplate` wraps each executed command inside a template, suitable for switching users (`su`), running inside containers, or passing through a jump host. Use `<quotedCommand>` when the command is passed as a shell argument, and `<command>` for verbatim insertion; the template is applied **after the `cd` directory prefix is appended**, so the entire `cd ... && <actual command>` is wrapped.
 
 ```json
 {
@@ -263,13 +263,13 @@ Host myserver
 }
 ```
 
-当指定目录为 `/data` 执行 `ls /app` 时，实际发送的命令是：
+When executing `ls /app` with directory `/data`, the actual command sent is:
 
 ```
 su root -c 'cd -- '\''/data'\'' && ls /app'
 ```
 
-其他常见模板：
+Other common templates:
 
 ```text
 sudo bash -c <quotedCommand>
@@ -277,18 +277,18 @@ docker exec -i mycontainer sh -c <quotedCommand>
 ssh jumphost <quotedCommand>
 ```
 
-### 8. 🚇 堡垒机 / 跳板机（`transportMode: shell`）
+### 8. 🚇 Bastion Host / Jump Server (`transportMode: shell`)
 
-`transportMode` 默认是 `exec`。出现下面这些情况时，应该切换到 `shell`：
+`transportMode` defaults to `exec`. Switch to `shell` in the following situations:
 
-- SSH 登录成功，但 `exec` 执行命令失败
-- 远端必须等登录 banner、profile、环境初始化完成后才能正常执行命令
-- 连接目标本质上是堡垒机或只暴露交互式 shell 的设备
+- SSH login succeeds, but `exec` command execution fails
+- The remote end must wait for login banner, profile, or environment initialization before commands can run normally
+- The connection target is essentially a bastion host or a device that only exposes an interactive shell
 
-两者差异：
+Differences:
 
-- `exec`：支持 `execute-command`、`upload`、`download`
-- `shell`：命令通过持久 shell 会话串行执行，内部带命令队列；但**不支持** `upload` / `download`，因为该模式下禁用了 SFTP
+- `exec`: Supports `execute-command`, `upload`, `download`
+- `shell`: Commands are executed serially through a persistent shell session with an internal command queue; however, `upload` / `download` are **not supported** because SFTP is disabled in this mode
 
 ```json
 {
@@ -310,11 +310,11 @@ ssh jumphost <quotedCommand>
 }
 ```
 
-JSON 配置文件中还可以通过 `shellCommandTimeoutMs` 覆盖 shell 模式下单条命令的默认超时。
+The per-connection default timeout in shell mode can also be overridden via `shellCommandTimeoutMs` in the JSON config file.
 
-### 9. 🔐 多因素认证（2FA / MFA）
+### 9. 🔐 Multi-Factor Authentication (2FA / MFA)
 
-当 SSH 服务器要求多因素认证（密码 + 私钥 + 2FA 验证码）时启用 `tryKeyboard`。密码和私钥会自动提供；对于非密码提示，请在连接前通过服务端环境变量 `SSH_MCP_2FA_CODE` 提供验证码。
+Enable `tryKeyboard` when the SSH server requires multi-factor authentication (password + private key + 2FA code). Password and private key are provided automatically; for non-password prompts, provide the verification code via the server-side environment variable `SSH_MCP_2FA_CODE` before connecting.
 
 ```json
 {
@@ -336,20 +336,20 @@ JSON 配置文件中还可以通过 `shellCommandTimeoutMs` 覆盖 shell 模式�
 }
 ```
 
-**认证流程：**
-1. 私钥认证（如果提供）
-2. 密码认证（如果提供）
-3. 键盘交互式认证通过 `SSH_MCP_2FA_CODE` 提供 2FA 验证码
+**Authentication flow:**
+1. Private key authentication (if provided)
+2. Password authentication (if provided)
+3. Keyboard-interactive authentication provides the 2FA code via `SSH_MCP_2FA_CODE`
 
-### 10. 🧩 多 SSH 连接配置
+### 10. 🧩 Multiple SSH Connection Configuration
 
-需要在同一个 MCP server 里同时管理多个 SSH 目标时，给每个连接命名，调用时通过 `connectionName` 选择。共有三种配置方式：
+When you need to manage multiple SSH targets within the same MCP server, name each connection and select them via `connectionName` when calling. There are three configuration methods:
 
-#### 📄 方式一：使用配置文件（推荐）
+#### 📄 Method 1: Using a Configuration File (Recommended)
 
-创建 JSON 配置文件（例如 `ssh-config.json`）：
+Create a JSON configuration file (e.g. `ssh-config.json`):
 
-**数组格式：**
+**Array format:**
 
 ```json
 [
@@ -391,7 +391,7 @@ JSON 配置文件中还可以通过 `shellCommandTimeoutMs` 覆盖 shell 模式�
 ]
 ```
 
-**对象格式：**
+**Object format:**
 
 ```json
 {
@@ -421,7 +421,7 @@ JSON 配置文件中还可以通过 `shellCommandTimeoutMs` 覆盖 shell 模式�
 }
 ```
 
-然后使用 `--config-file` 参数：
+Then use the `--config-file` parameter:
 
 ```json
 {
@@ -438,9 +438,9 @@ JSON 配置文件中还可以通过 `shellCommandTimeoutMs` 覆盖 shell 模式�
 }
 ```
 
-#### 🔧 方式二：使用 JSON 格式的 --ssh 参数
+#### 🔧 Method 2: Using `--ssh` with JSON Format
 
-可以直接传递 JSON 格式的配置字符串：
+You can pass configuration as a JSON-formatted string directly:
 
 ```json
 {
@@ -459,9 +459,9 @@ JSON 配置文件中还可以通过 `shellCommandTimeoutMs` 覆盖 shell 模式�
 }
 ```
 
-#### 📝 方式三：旧格式逗号分隔（向后兼容）
+#### 📝 Method 3: Legacy Comma-Separated Format (Backwards Compatible)
 
-对于密码中不包含特殊字符的简单情况，仍可使用旧格式：
+For simple cases where the password does not contain special characters, the legacy format can still be used:
 
 ```bash
 npx @fangjunjie/ssh-mcp-server \
@@ -469,11 +469,11 @@ npx @fangjunjie/ssh-mcp-server \
   --ssh "name=prod,host=5.6.7.8,port=22,user=bob,password=yyy"
 ```
 
-> **⚠️ 注意**：旧格式在处理包含特殊字符（如 `=`、`,`、`{`、`}`）的密码时可能会有问题。如果密码包含特殊字符，请使用方式一或方式二。
+> **⚠️ Note**: The legacy format may have issues handling passwords that contain special characters (such as `=`, `,`, `{`, `}`). If the password contains special characters, please use Method 1 or Method 2.
 
-在MCP工具调用时，通过 `connectionName` 参数指定目标连接名称，未指定时使用默认连接。
+When calling MCP tools, specify the target connection name via the `connectionName` parameter; if not specified, the default connection is used.
 
-示例（在prod连接上执行命令）：
+Example (execute command on the prod connection):
 
 ```json
 {
@@ -485,7 +485,7 @@ npx @fangjunjie/ssh-mcp-server \
 }
 ```
 
-示例（带超时选项的命令执行）：
+Example (command execution with timeout option):
 
 ```json
 {
@@ -498,21 +498,21 @@ npx @fangjunjie/ssh-mcp-server \
 }
 ```
 
-### ⏱️ 命令执行超时
+### ⏱️ Command Execution Timeout
 
-`execute-command` 工具支持超时选项，防止命令无限期挂起：
+The `execute-command` tool supports a timeout option to prevent commands from hanging indefinitely:
 
-- **timeout**: 命令执行超时时间（毫秒，可选，默认为30000ms）
-- 在 `shell` 模式下，还可以在 JSON 配置文件里为单个连接设置 `shellCommandTimeoutMs`
-- 错误响应现在包含稳定的 `code`、`message`、`retriable` 字段，便于上层 Agent 处理
+- **timeout**: Command execution timeout in milliseconds (optional, default 30000ms)
+- In `shell` mode, `shellCommandTimeoutMs` can also be set per connection in the JSON config file
+- Error responses now include stable `code`, `message`, `retriable` fields for easier handling by upstream Agents
 
-这对于像 `ping`、`tail -f` 或其他可能阻塞执行的长时间运行进程特别有用。
+This is particularly useful for long-running processes like `ping`, `tail -f`, or other commands that may block execution.
 
-### 🗂️ 列出所有SSH服务器
+### 🗂️ List All SSH Servers
 
-可以通过MCP工具 `list-servers` 获取所有可用的SSH服务器配置：
+All available SSH server configurations can be retrieved via the MCP tool `list-servers`:
 
-调用示例：
+Call example:
 
 ```json
 {
@@ -521,7 +521,7 @@ npx @fangjunjie/ssh-mcp-server \
 }
 ```
 
-返回示例：
+Response example:
 
 ```json
 [
@@ -530,52 +530,52 @@ npx @fangjunjie/ssh-mcp-server \
 ]
 ```
 
-### ⚙️ 命令行选项参考
+### ⚙️ Command-Line Options Reference
 
 ```text
-选项:
-  --config-file       JSON 配置文件路径（推荐用于多服务器配置）
-  --ssh-config-file   SSH 配置文件路径（默认: ~/.ssh/config）
-  --ssh               SSH 连接配置（可以是 JSON 字符串或旧格式）
-  -h, --host          SSH 服务器主机地址或 SSH 配置中的别名
-  -p, --port          SSH 服务器端口
-  -u, --username      SSH 用户名
-  -w, --password      SSH 密码
-  -k, --privateKey    SSH 私钥文件路径
-  -P, --passphrase    私钥密码（如果有的话）
-  -a, --agent         SSH agent socket 路径
-  --try-keyboard      启用键盘交互式认证以支持 2FA/MFA（默认: false）
-  -W, --whitelist     命令白名单，以逗号分隔的正则表达式
-  -B, --blacklist     命令黑名单，以逗号分隔的正则表达式
-  -s, --socksProxy    SOCKS 代理地址（如 socks://user:password@host:port）
-  --allowed-local-paths   upload/download 允许访问的额外本地路径，逗号分隔
-  --allowed-remote-paths  SFTP upload/download 允许访问的远端路径（POSIX 绝对路径），逗号分隔
-  --transport-mode    SSH transport 模式: exec 或 shell（默认: exec）
-  --shell-ready-timeout   shell 就绪探测超时，单位毫秒（默认: 10000）
-  --command-template  命令模板；shell 参数用 <quotedCommand>，原样插入用 <command>
-  --pty               为命令执行分配伪终端（默认: true）
-  --pre-connect       启动时预连接所有配置的 SSH 服务器
+Options:
+  --config-file       Path to JSON configuration file (recommended for multi-server setups)
+  --ssh-config-file   Path to SSH config file (default: ~/.ssh/config)
+  --ssh               SSH connection configuration (can be a JSON string or legacy format)
+  -h, --host          SSH server host address or alias from SSH config
+  -p, --port          SSH server port
+  -u, --username      SSH username
+  -w, --password      SSH password
+  -k, --privateKey    Path to SSH private key file
+  -P, --passphrase    Private key passphrase (if any)
+  -a, --agent         SSH agent socket path
+  --try-keyboard      Enable keyboard-interactive authentication for 2FA/MFA support (default: false)
+  -W, --whitelist     Command whitelist, comma-separated regular expressions
+  -B, --blacklist     Command blacklist, comma-separated regular expressions
+  -s, --socksProxy    SOCKS proxy address (e.g. socks://user:password@host:port)
+  --allowed-local-paths   Additional local paths accessible by upload/download, comma-separated
+  --allowed-remote-paths  Remote paths accessible by SFTP upload/download (POSIX absolute paths), comma-separated
+  --transport-mode    SSH transport mode: exec or shell (default: exec)
+  --shell-ready-timeout   Shell readiness detection timeout in milliseconds (default: 10000)
+  --command-template  Command template; use <quotedCommand> for shell-quoted insertion, <command> for verbatim
+  --pty               Allocate a pseudo-terminal for command execution (default: true)
+  --pre-connect       Pre-connect to all configured SSH servers at startup
 ```
 
-## 🛡️ 安全注意事项
+## 🛡️ Security Considerations
 
-该服务器提供了在远程服务器上执行命令和传输文件的强大功能。为确保安全使用，请注意以下几点：
+This server provides powerful capabilities for executing commands and transferring files on remote servers. To ensure safe usage, please note the following:
 
-- **命令白名单**：*强烈建议* 使用 `--whitelist` 选项来限制可执行的命令集合。如果没有白名单，任何命令都可以在远程服务器上执行，这可能带来重大的安全风险。
-- **私钥安全**：服务器会将 SSH 私钥读入内存。请确保运行 `ssh-mcp-server` 的机器是安全的。不要将服务器暴露给不受信任的网络。
-- **拒绝服务攻击 (DoS)**：服务器没有内置的速率限制。攻击者可能通过向服务器发送大量连接请求或大文件传输来发起 DoS 攻击。建议在具有速率限制功能的防火墙或反向代理后面运行服务器。
-- **路径遍历**：服务器内置了对本地文件系统路径遍历攻击的保护。但是，仍然需要注意在 `upload` 和 `download` 命令中使用的路径。
-- **本地传输范围**：默认仅允许访问当前工作目录。只有在明确可信时，才建议通过 `--allowed-local-paths` 或配置文件中的 `allowedLocalPaths` 放宽范围。
-- **远端传输范围**：SFTP upload/download 仅接受绝对 POSIX 路径。未配置 `allowedRemotePaths`（或 `--allowed-remote-paths`）时，任意远端路径都允许，但启动时会打印警告。强烈建议显式配置 `allowedRemotePaths` 白名单，避免模型被 prompt 注入后读写 `~/.ssh/authorized_keys`、`/etc/sshd_config` 之类敏感文件。
+- **Command Whitelist**: It is *strongly recommended* to use the `--whitelist` option to restrict the set of executable commands. Without a whitelist, any command can be executed on the remote server, which may pose significant security risks.
+- **Private Key Security**: The server reads SSH private keys into memory. Make sure the machine running `ssh-mcp-server` is secure. Do not expose the server to untrusted networks.
+- **Denial of Service (DoS)**: The server has no built-in rate limiting. An attacker could launch a DoS attack by sending a large number of connection requests or large file transfers to the server. It is recommended to run the server behind a firewall or reverse proxy with rate-limiting capabilities.
+- **Path Traversal**: The server has built-in protection against local filesystem path traversal attacks. However, care should still be taken with paths used in `upload` and `download` commands.
+- **Local Transfer Scope**: By default, only the current working directory is accessible. It is recommended to relax the scope via `--allowed-local-paths` or `allowedLocalPaths` in the config file only when explicitly trusted.
+- **Remote Transfer Scope**: SFTP upload/download only accepts absolute POSIX paths. When `allowedRemotePaths` (or `--allowed-remote-paths`) is not configured, any remote path is allowed but a warning is printed at startup. It is strongly recommended to explicitly configure an `allowedRemotePaths` whitelist to prevent the model from reading or writing sensitive files such as `~/.ssh/authorized_keys` or `/etc/sshd_config` after a prompt injection attack.
 
-## 🎮 演示
+## 🎮 Demo
 
-### 🖥️ Cursor 接入
+### 🖥️ Cursor Integration
 
 ![demo_1.png](images/demo_1.png)
 
 ![demo_2.png](images/demo_2.png)
 
-## 🌟 Star 历史
+## 🌟 Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=classfang/ssh-mcp-server&type=date&legend=top-left)](https://www.star-history.com/#classfang/ssh-mcp-server&type=date&legend=top-left)

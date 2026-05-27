@@ -10,7 +10,7 @@
 
 SSH-based MCP (Model Context Protocol) server that allows remote execution of SSH commands via the MCP protocol.
 
-English Document | [中文文档](README_CN.md)
+English Document | [Chinese Document](README_CN.md)
 
 ## 📝 Project Overview
 

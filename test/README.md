@@ -1,191 +1,191 @@
-# 测试文档
+# Test Documentation
 
-本项目使用 Node.js 内置的测试框架进行单元测试和集成测试。
+This project uses the Node.js built-in test framework for unit and integration tests.
 
-## 测试结构
+## Test Structure
 
 ```
 test/
-├── ssh-config-parser.test.js      # SSH 配置解析器测试
-├── command-line-parser.test.js    # 命令行参数解析器测试
-├── ssh-connection-manager.test.js # SSH 连接管理器测试
-├── integration.test.js            # 集成测试
-└── fixtures/                      # 测试数据（自动生成）
+├── ssh-config-parser.test.js      # SSH config parser tests
+├── command-line-parser.test.js    # Command-line argument parser tests
+├── ssh-connection-manager.test.js # SSH connection manager tests
+├── integration.test.js            # Integration tests
+└── fixtures/                      # Test data (auto-generated)
 ```
 
-## 运行测试
+## Running Tests
 
-### 运行所有测试
+### Run all tests
 
 ```bash
 npm test
 ```
 
-### 监听模式（开发时使用）
+### Watch mode (for development)
 
 ```bash
 npm run test:watch
 ```
 
-监听模式会在文件变化时自动重新运行测试。
+Watch mode automatically reruns tests when files change.
 
-### 运行单个测试文件
+### Run a single test file
 
 ```bash
 node --test test/ssh-config-parser.test.js
 ```
 
-## 测试覆盖范围
+## Test Coverage
 
-### 1. SSH Config Parser 测试
+### 1. SSH Config Parser Tests
 
-测试 `src/utils/ssh-config-parser.ts` 的功能：
+Tests for `src/utils/ssh-config-parser.ts`:
 
-- ✅ 基本 Host 别名解析
-- ✅ 多别名 Host 行（`Host a b c`）
-- ✅ 通配符匹配（`Host *.example.com`）
-- ✅ `Host *` 默认值 fallback
-- ✅ `Include` 指令支持
-- ✅ 路径展开（`~` 和相对路径）
-- ✅ First-match-wins 语义
-- ✅ 错误处理（文件不存在等）
+- ✅ Basic Host alias parsing
+- ✅ Multi-alias Host lines (`Host a b c`)
+- ✅ Wildcard matching (`Host *.example.com`)
+- ✅ `Host *` default value fallback
+- ✅ `Include` directive support
+- ✅ Path expansion (`~` and relative paths)
+- ✅ First-match-wins semantics
+- ✅ Error handling (file not found, etc.)
 
-### 2. Command Line Parser 测试
+### 2. Command Line Parser Tests
 
-测试 `src/cli/command-line-parser.ts` 的功能：
+Tests for `src/cli/command-line-parser.ts`:
 
-- ✅ JSON 配置文件解析（对象和数组格式）
-- ✅ `--ssh` 参数解析（JSON 和旧格式）
-- ✅ 单连接模式（命令行参数和位置参数）
-- ✅ SSH config 集成
-- ✅ 参数优先级（命令行 > SSH config）
-- ✅ 命令白名单和黑名单
-- ✅ 其他选项（`--pty`, `--pre-connect`, `--socksProxy`）
-- ✅ 错误处理
+- ✅ JSON config file parsing (object and array formats)
+- ✅ `--ssh` argument parsing (JSON and legacy formats)
+- ✅ Single-connection mode (command-line and positional arguments)
+- ✅ SSH config integration
+- ✅ Argument priority (command-line > SSH config)
+- ✅ Command whitelist and blacklist
+- ✅ Other options (`--pty`, `--pre-connect`, `--socksProxy`)
+- ✅ Error handling
 
-### 3. SSH Connection Manager 测试
+### 3. SSH Connection Manager Tests
 
-测试 `src/services/ssh-connection-manager.ts` 的功能：
+Tests for `src/services/ssh-connection-manager.ts`:
 
-- ✅ 配置管理（初始化、获取配置）
-- ✅ 命令验证（白名单、黑名单、正则表达式）
-- ✅ 连接状态管理
-- ✅ 多服务器支持
+- ✅ Config management (initialization, retrieval)
+- ✅ Command validation (whitelist, blacklist, regex)
+- ✅ Connection state management
+- ✅ Multi-server support
 
-### 4. 集成测试
+### 4. Integration Tests
 
-端到端测试完整流程：
+End-to-end tests for complete workflows:
 
-- ✅ 从命令行参数到连接管理器的完整流程
-- ✅ 从 SSH config 到连接管理器的完整流程
-- ✅ 多服务器配置场景
-- ✅ 错误处理（无效配置、缺少字段等）
+- ✅ Full flow from command-line arguments to connection manager
+- ✅ Full flow from SSH config to connection manager
+- ✅ Multi-server configuration scenarios
+- ✅ Error handling (invalid config, missing fields, etc.)
 
-## 编写新测试
+## Writing New Tests
 
-### 测试文件命名
+### Test file naming
 
-测试文件应该以 `.test.js` 结尾，并放在 `test/` 目录下。
+Test files should end with `.test.js` and be placed in the `test/` directory.
 
-### 测试示例
+### Test example
 
 ```javascript
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert';
 
-describe('功能模块名称', () => {
+describe('Feature module name', () => {
   before(() => {
-    // 测试前的准备工作
+    // Setup before tests
   });
 
   after(() => {
-    // 测试后的清理工作
+    // Cleanup after tests
   });
 
-  describe('子功能', () => {
-    it('应该做某事', () => {
-      // 测试代码
+  describe('Sub-feature', () => {
+    it('should do something', () => {
+      // Test code
       assert.strictEqual(1 + 1, 2);
     });
 
-    it('应该处理错误情况', () => {
+    it('should handle error cases', () => {
       assert.throws(() => {
-        throw new Error('测试错误');
-      }, /测试错误/);
+        throw new Error('test error');
+      }, /test error/);
     });
   });
 });
 ```
 
-## 测试最佳实践
+## Test Best Practices
 
-1. **独立性**：每个测试应该独立运行，不依赖其他测试的状态
-2. **清理**：使用 `after` 钩子清理测试创建的临时文件和资源
-3. **描述性**：测试名称应该清楚地描述测试的内容
-4. **覆盖边界情况**：测试正常情况、边界情况和错误情况
-5. **使用 fixtures**：将测试数据放在 `test/fixtures/` 目录下
+1. **Independence**: Each test should run independently, not relying on the state of other tests
+2. **Cleanup**: Use `after` hooks to clean up temporary files and resources created by tests
+3. **Descriptive**: Test names should clearly describe what is being tested
+4. **Cover edge cases**: Test normal cases, boundary cases, and error cases
+5. **Use fixtures**: Place test data in the `test/fixtures/` directory
 
-## CI/CD 集成
+## CI/CD Integration
 
-测试可以轻松集成到 CI/CD 流程中：
+Tests can be easily integrated into CI/CD pipelines:
 
 ```yaml
-# GitHub Actions 示例
+# GitHub Actions example
 - name: Run tests
   run: npm test
 ```
 
-## 调试测试
+## Debugging Tests
 
-### 使用 Node.js 调试器
+### Using the Node.js debugger
 
 ```bash
 node --inspect-brk --test test/ssh-config-parser.test.js
 ```
 
-然后在 Chrome 中打开 `chrome://inspect` 进行调试。
+Then open `chrome://inspect` in Chrome to debug.
 
-### 查看详细输出
+### View detailed output
 
 ```bash
 node --test --test-reporter=tap test/**/*.test.js
 ```
 
-## 常见问题
+## Common Questions
 
-### Q: 测试失败但没有详细错误信息？
+### Q: Tests fail but there's no detailed error message?
 
-A: 使用 `--test-reporter=spec` 查看详细输出：
+A: Use `--test-reporter=spec` to see detailed output:
 
 ```bash
 node --test --test-reporter=spec test/**/*.test.js
 ```
 
-### Q: 如何跳过某个测试？
+### Q: How do I skip a test?
 
-A: 使用 `it.skip()`:
+A: Use `it.skip()`:
 
 ```javascript
-it.skip('暂时跳过的测试', () => {
-  // 测试代码
+it.skip('temporarily skipped test', () => {
+  // test code
 });
 ```
 
-### Q: 如何只运行某个测试？
+### Q: How do I run only one test?
 
-A: 使用 `it.only()`:
+A: Use `it.only()`:
 
 ```javascript
-it.only('只运行这个测试', () => {
-  // 测试代码
+it.only('only run this test', () => {
+  // test code
 });
 ```
 
-## 贡献指南
+## Contributing Guidelines
 
-提交 PR 时，请确保：
+When submitting a PR, please ensure:
 
-1. 所有测试通过：`npm test`
-2. 新功能有对应的测试
-3. 测试覆盖了正常情况和边界情况
-4. 代码编译通过：`npm run build`
+1. All tests pass: `npm test`
+2. New features have corresponding tests
+3. Tests cover both normal and edge cases
+4. Code compiles successfully: `npm run build`

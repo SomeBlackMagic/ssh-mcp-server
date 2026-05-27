@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
 /**
- * 测试运行器
- * 使用 Node.js 内置的测试框架运行所有测试
+ * Test runner
+ * Runs all tests using the Node.js built-in test framework
  */
 
 import { execSync } from 'child_process';
 
-console.log('🧪 运行测试...\n');
+console.log('🧪 Running tests...\n');
 
 try {
   execSync('node scripts/build.js', {

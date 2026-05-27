@@ -3,11 +3,11 @@ import assert from 'node:assert';
 import { formatServerList } from '../build/tools/list-servers.js';
 
 describe('List Servers Tool', () => {
-  it('没有配置时应返回友好提示', () => {
+  it('should return a friendly message when no servers are configured', () => {
     assert.strictEqual(formatServerList([]), 'No SSH servers configured.');
   });
 
-  it('应返回可读摘要和原始 JSON', () => {
+  it('should return a human-readable summary and raw JSON', () => {
     const output = formatServerList([
       {
         name: 'dev',

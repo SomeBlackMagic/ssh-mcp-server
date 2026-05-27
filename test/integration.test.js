@@ -10,7 +10,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const fixturesDir = path.join(__dirname, 'fixtures');
 
-describe('集成测试', () => {
+describe('Integration Tests', () => {
   let originalArgv;
 
   before(() => {
@@ -25,8 +25,8 @@ describe('集成测试', () => {
     process.argv = originalArgv;
   });
 
-  describe('端到端场景', () => {
-    it('应该能够从命令行参数创建完整配置并传递给连接管理器', () => {
+  describe('End-to-end scenarios', () => {
+    it('should create a complete config from command-line arguments and pass it to the connection manager', () => {
       process.argv = [
         'node',
         'test',
@@ -46,7 +46,7 @@ describe('集成测试', () => {
       assert.deepStrictEqual(result.configs.default.commandWhitelist, ['ls', 'cat', 'grep']);
       assert.deepStrictEqual(result.configs.default.commandBlacklist, ['rm', 'shutdown']);
 
-      // 验证可以用这个配置初始化连接管理器
+      // Verify that this config can initialize the connection manager
       const manager = SSHConnectionManager.getInstance();
       manager.setConfig(result.configs);
 
@@ -55,7 +55,7 @@ describe('集成测试', () => {
       assert.strictEqual(config.username, 'testuser');
     });
 
-    it('应该能够从命令行参数生成 shell transport 配置', () => {
+    it('should generate a shell transport config from command-line arguments', () => {
       process.argv = [
         'node',
         'test',
@@ -79,7 +79,7 @@ describe('集成测试', () => {
       assert.strictEqual(config.shellReadyTimeoutMs, 18000);
     });
 
-    it('应该能够从 SSH config 创建完整配置', () => {
+    it('should create a complete config from SSH config', () => {
       const tempSshConfig = path.join(fixturesDir, 'integration-ssh-config');
       fs.writeFileSync(tempSshConfig, [
         'Host integration-test',
@@ -104,7 +104,7 @@ describe('集成测试', () => {
         assert.strictEqual(result.configs.default.username, 'integrationuser');
         assert.ok(result.configs.default.privateKey.includes('integration_key'));
 
-        // 验证可以用这个配置初始化连接管理器
+        // Verify that this config can initialize the connection manager
         const manager = SSHConnectionManager.getInstance();
         manager.setConfig(result.configs);
 
@@ -115,7 +115,7 @@ describe('集成测试', () => {
       }
     });
 
-    it('应该能够处理多服务器配置', () => {
+    it('should handle multi-server configuration', () => {
       const tempConfig = path.join(fixturesDir, 'multi-server-config.json');
       fs.writeFileSync(tempConfig, JSON.stringify({
         server1: {
@@ -143,7 +143,7 @@ describe('集成测试', () => {
         const manager = SSHConnectionManager.getInstance();
         manager.setConfig(result.configs);
 
-        // 验证配置列表
+        // Verify the config list
         const allInfos = manager.getAllServerInfos();
         assert.strictEqual(allInfos.length, 2);
 
@@ -160,7 +160,7 @@ describe('集成测试', () => {
       }
     });
 
-    it('应该能够从配置文件生成 shell transport 配置', () => {
+    it('should generate a shell transport config from a config file', () => {
       const tempConfig = path.join(fixturesDir, 'shell-server-config.json');
       fs.writeFileSync(tempConfig, JSON.stringify({
         shellbox: {
@@ -192,8 +192,8 @@ describe('集成测试', () => {
     });
   });
 
-  describe('错误处理', () => {
-    it('应该正确处理无效的 JSON 配置文件', () => {
+  describe('Error handling', () => {
+    it('should correctly handle an invalid JSON config file', () => {
       const invalidConfig = path.join(fixturesDir, 'invalid-config.json');
       fs.writeFileSync(invalidConfig, '{ invalid json }');
 
@@ -207,12 +207,12 @@ describe('集成测试', () => {
       }
     });
 
-    it('应该正确处理缺少必需字段的配置', () => {
+    it('should correctly handle a config with missing required fields', () => {
       const incompleteConfig = path.join(fixturesDir, 'incomplete-config.json');
       fs.writeFileSync(incompleteConfig, JSON.stringify({
         server1: {
           host: '192.168.1.1'
-          // 缺少 port, username 等必需字段
+          // missing port, username, and other required fields
         }
       }));
 
@@ -226,14 +226,14 @@ describe('集成测试', () => {
       }
     });
 
-    it('应该正确处理不存在的配置文件', () => {
+    it('should correctly handle a non-existent config file', () => {
       process.argv = ['node', 'test', '--config-file', '/nonexistent/config.json'];
       assert.throws(() => {
         CommandLineParser.parseArgs();
       }, /not found/);
     });
 
-    it('应该正确处理缺少认证参数的情况', () => {
+    it('should correctly handle missing authentication parameters', () => {
       const emptySshConfig = path.join(fixturesDir, 'empty-ssh-config');
       fs.writeFileSync(emptySshConfig, '');
 
@@ -254,7 +254,7 @@ describe('集成测试', () => {
       }
     });
 
-    it('应该正确处理无效的端口号', () => {
+    it('should correctly handle an invalid port number', () => {
       process.argv = ['node', 'test', '--host', '1.2.3.4', '--port', 'abc', '--username', 'user', '--password', 'pass'];
       assert.throws(() => {
         CommandLineParser.parseArgs();

@@ -217,13 +217,13 @@ export class CommandLineParser {
     if (Object.keys(configMap).length === 0) {
       const host = values.host || positionals[0];
 
-      // 尝试从 SSH config 读取配置
+      // Try to read configuration from SSH config
       let sshConfigEntry = null;
       if (host) {
         try {
           sshConfigEntry = lookupSshConfig(host, values["ssh-config-file"]);
         } catch (err) {
-          // 显式指定配置文件但读取失败时抛错
+          // Throw when explicitly specified config file fails to read
           throw err;
         }
       }
@@ -241,7 +241,7 @@ export class CommandLineParser {
       const pty = values.pty;
       const tryKeyboard = values["try-keyboard"];
 
-      // 实际连接地址：优先使用 SSH config 的 HostName
+      // Actual connection address: prefer SSH config HostName
       const actualHost = sshConfigEntry?.hostName || host;
 
       if (!actualHost && mcpTransport === "http") {

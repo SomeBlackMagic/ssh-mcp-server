@@ -1,137 +1,137 @@
 ---
 name: ssh-mcp-helper
-description: Use when 用户希望安装、配置或新增 ssh-mcp-server 的 MCP 连接（如「帮我装一下 ssh-mcp-server」「给 Cursor/Claude Code 配置 SSH MCP」「在已有 MCP 里加一台远程主机」「ssh-mcp-server 的 mcp.json 怎么写」）。技能通过逐步问答收集主机、认证、传输模式、命令限制等参数，并把生成的 mcpServers JSON 片段写入对应客户端的配置文件。
+description: Use when the user wants to install, configure, or add an ssh-mcp-server MCP connection (e.g. "Help me install ssh-mcp-server", "Configure SSH MCP for Cursor/Claude Code", "Add a remote host to an existing MCP setup", "How do I write the mcp.json for ssh-mcp-server"). The skill collects host, authentication, transport mode, and command restriction parameters through step-by-step Q&A and writes the generated mcpServers JSON snippet to the corresponding client configuration file.
 ---
 
 # ssh-mcp-helper
 
-## 概述
+## Overview
 
-帮助用户通过交互式问答完成 `@fangjunjie/ssh-mcp-server` 的安装预检与 MCP 客户端配置。技能本身**不代替用户输入凭据**，而是逐项确认认证方式、连接参数与安全策略，最终产出可直接写入 MCP 客户端配置文件的 `mcpServers` JSON 片段。
+Helps users complete installation pre-checks and MCP client configuration for `@fangjunjie/ssh-mcp-server` through interactive Q&A. The skill itself **does not enter credentials on behalf of the user**; instead, it confirms each authentication method, connection parameter, and security policy one by one, ultimately producing a `mcpServers` JSON snippet that can be written directly into the MCP client configuration file.
 
-**核心准则：** 所有可枚举的选项（MCP 客户端类型、认证方式、传输模式、是/否开关）必须使用 AskUserQuestion 让用户选择；只有不可枚举的输入（host、用户名、私钥路径、密码、自定义白名单正则等）才允许自由文本提问。
+**Core principle:** All enumerable options (MCP client type, authentication method, transport mode, yes/no toggles) must be presented via AskUserQuestion for the user to choose; only non-enumerable inputs (host, username, private key path, password, custom whitelist regex, etc.) may be asked as free-text questions.
 
-## 何时使用
+## When to Use
 
-- 用户明确要安装/配置/新增 ssh-mcp-server
-- 用户提到为 Cursor / Claude Code / Cline / Continue 等客户端添加 SSH MCP
-- 用户希望在已有 `mcpServers` 中追加一台 SSH 主机
-- 用户问「ssh-mcp-server 的 mcp.json 怎么写」
+- The user explicitly wants to install/configure/add ssh-mcp-server
+- The user mentions adding an SSH MCP to Cursor / Claude Code / Cline / Continue or similar clients
+- The user wants to append an SSH host to an existing `mcpServers` config
+- The user asks "How do I write the mcp.json for ssh-mcp-server?"
 
-## 何时不使用
+## When NOT to Use
 
-- 用户要修改 ssh-mcp-server 源码 → 直接编辑代码，不进入向导
-- 用户只是想跑某条 SSH 命令 → 直接调用已存在的 ssh-mcp-server 工具
-- 用户在问 SSH 协议本身的概念 → 解释即可，无需走流程
+- The user wants to modify the ssh-mcp-server source code → edit the code directly, do not enter the wizard
+- The user just wants to run an SSH command → call the existing ssh-mcp-server tool directly
+- The user is asking about SSH protocol concepts → just explain, no need to run the workflow
 
-## 工作流程
+## Workflow
 
 ```dot
 digraph ssh_mcp_helper {
-    "0. 前置环境检查" [shape=box];
-    "1. 选择 MCP 客户端" [shape=box];
-    "2. 单台 vs 多台" [shape=diamond];
-    "3. 选择认证方式" [shape=box];
-    "4. 询问连接参数" [shape=box];
-    "5. 询问高级选项" [shape=box];
-    "6. 生成 JSON 片段" [shape=box];
-    "7. 合并写入配置" [shape=box];
-    "8. 提示重启与验证" [shape=doublecircle];
+    "0. Pre-flight environment check" [shape=box];
+    "1. Select MCP client" [shape=box];
+    "2. Single vs. multiple hosts" [shape=diamond];
+    "3. Select authentication method" [shape=box];
+    "4. Ask for connection parameters" [shape=box];
+    "5. Ask for advanced options" [shape=box];
+    "6. Generate JSON snippet" [shape=box];
+    "7. Merge and write config" [shape=box];
+    "8. Prompt restart and verification" [shape=doublecircle];
 
-    "0. 前置环境检查" -> "1. 选择 MCP 客户端";
-    "1. 选择 MCP 客户端" -> "2. 单台 vs 多台";
-    "2. 单台 vs 多台" -> "3. 选择认证方式" [label="单台"];
-    "2. 单台 vs 多台" -> "3. 选择认证方式" [label="多台 → 写 ssh-config.json"];
-    "3. 选择认证方式" -> "4. 询问连接参数";
-    "4. 询问连接参数" -> "5. 询问高级选项";
-    "5. 询问高级选项" -> "6. 生成 JSON 片段";
-    "6. 生成 JSON 片段" -> "7. 合并写入配置";
-    "7. 合并写入配置" -> "8. 提示重启与验证";
+    "0. Pre-flight environment check" -> "1. Select MCP client";
+    "1. Select MCP client" -> "2. Single vs. multiple hosts";
+    "2. Single vs. multiple hosts" -> "3. Select authentication method" [label="single"];
+    "2. Single vs. multiple hosts" -> "3. Select authentication method" [label="multiple → write ssh-config.json"];
+    "3. Select authentication method" -> "4. Ask for connection parameters";
+    "4. Ask for connection parameters" -> "5. Ask for advanced options";
+    "5. Ask for advanced options" -> "6. Generate JSON snippet";
+    "6. Generate JSON snippet" -> "7. Merge and write config";
+    "7. Merge and write config" -> "8. Prompt restart and verification";
 }
 ```
 
-### Step 0：前置环境检查
-- 运行 `node -v` 与 `npx --version` 确认本机有 Node.js（推荐 v18+）
-- 缺失则先提示用户安装 Node.js，再继续后续步骤
+### Step 0: Pre-flight Environment Check
+- Run `node -v` and `npx --version` to confirm Node.js is installed (v18+ recommended)
+- If missing, prompt the user to install Node.js before continuing
 
-### Step 1：选择 MCP 客户端（AskUserQuestion 多选一）
+### Step 1: Select MCP Client (AskUserQuestion — choose one)
 
-| 客户端 | 默认配置位置 |
+| Client | Default config location |
 |---|---|
-| Claude Code（全局） | `~/.claude.json` 的 `mcpServers` 字段 |
-| Claude Code（项目级） | 项目根 `.mcp.json` |
+| Claude Code (global) | `mcpServers` field in `~/.claude.json` |
+| Claude Code (project-level) | `.mcp.json` in the project root |
 | Cursor | `~/.cursor/mcp.json` |
-| Cline / Continue / 其他 | 让用户提供具体路径 |
+| Cline / Continue / Other | Ask the user to provide the specific path |
 
-### Step 2：单台 vs 多台（AskUserQuestion 二选一）
-- **单台**：直接使用命令行参数（`--host` 等）
-- **多台**：生成 `ssh-config.json` 并使用 `--config-file`
+### Step 2: Single vs. Multiple Hosts (AskUserQuestion — choose one)
+- **Single**: Use command-line arguments directly (`--host`, etc.)
+- **Multiple**: Generate `ssh-config.json` and use `--config-file`
 
-### Step 3：选择认证方式（AskUserQuestion 多选一）
-- `password` — 账号 + 密码
-- `privateKey` — 账号 + 私钥；再用 AskUserQuestion 确认是否带 passphrase
-- `ssh-config` — 复用 `~/.ssh/config` 中的 Host 别名（只需 `--host <alias>`，可选 `--ssh-config-file`）
-- `ssh-agent` — 使用 `--agent` 指向 socket
-- `2fa` — 密码 + 私钥 + 键盘交互，追加 `--try-keyboard`
+### Step 3: Select Authentication Method (AskUserQuestion — choose one)
+- `password` — username + password
+- `privateKey` — username + private key; follow up with AskUserQuestion to confirm whether a passphrase is needed
+- `ssh-config` — reuse a Host alias from `~/.ssh/config` (only `--host <alias>` needed, `--ssh-config-file` optional)
+- `ssh-agent` — use `--agent` pointing to a socket
+- `2fa` — password + private key + keyboard-interactive, append `--try-keyboard`
 
-### Step 4：连接参数（自由文本）
-- host / port / username（port=22 可省略）
-- 按 Step 3 的结果追问密码、私钥路径、passphrase、agent socket 等
+### Step 4: Connection Parameters (free text)
+- host / port / username (port=22 can be omitted)
+- Based on the result of Step 3, ask for password, private key path, passphrase, agent socket, etc.
 
-### Step 5：高级选项（每项独立用 AskUserQuestion 询问是/否）
-1. SOCKS 代理：是 → 追问 `--socksProxy` 字符串
-2. 命令白名单：是 → 追问逗号分隔正则（**生产环境强烈建议开启**）
-3. 命令黑名单：是 → 追问逗号分隔正则
-4. 命令模板：是 → 追问含 `<command>` 占位符的模板
-5. 传输模式：默认 `exec`；若用户标记目标为堡垒机/跳板机，改 `shell` 并追问 `--shell-ready-timeout`
-6. 路径白名单：是 → 追问 `--allowed-local-paths` / `--allowed-remote-paths`
-7. 启动时预连接：是 → 追加 `--pre-connect`
+### Step 5: Advanced Options (ask each independently with AskUserQuestion yes/no)
+1. SOCKS proxy: yes → ask for `--socksProxy` string
+2. Command whitelist: yes → ask for comma-separated regex (**strongly recommended for production**)
+3. Command blacklist: yes → ask for comma-separated regex
+4. Command template: yes → ask for template containing `<command>` placeholder
+5. Transport mode: default `exec`; if the user marks the target as a bastion/jump host, change to `shell` and ask for `--shell-ready-timeout`
+6. Path whitelist: yes → ask for `--allowed-local-paths` / `--allowed-remote-paths`
+7. Pre-connect on startup: yes → append `--pre-connect`
 
-### Step 6：生成 JSON 片段
-装配规则：
-- `command` 固定为 `"npx"`
-- `args` 第一项 `"-y"`，第二项 `"@fangjunjie/ssh-mcp-server"`
-- **每个命令行参数与值必须是 args 数组中独立的两个元素**，绝不能写成 `"--host 192.168.1.1"`
-- 多连接场景：把每个连接写入 `ssh-config.json`（数组或对象格式皆可），客户端配置里只放 `--config-file <绝对路径>`
+### Step 6: Generate JSON Snippet
+Assembly rules:
+- `command` is always `"npx"`
+- First `args` element is `"-y"`, second is `"@fangjunjie/ssh-mcp-server"`
+- **Each command-line argument and its value must be two separate elements in the args array** — never write `"--host 192.168.1.1"` as a single element
+- Multi-connection scenario: write each connection into `ssh-config.json` (array or object format both work); the client config only needs `--config-file <absolute path>`
 
-### Step 7：合并写入配置
-- 先用 Read 读取目标 JSON 配置文件
-- 合并到既存 `mcpServers` 下；若存在同名 key，**先 AskUserQuestion 让用户选择覆盖 / 改名 / 取消**
-- 写入前把最终片段展示给用户确认
-- 写入后输出该配置文件的绝对路径
+### Step 7: Merge and Write Config
+- First use Read to read the target JSON config file
+- Merge into the existing `mcpServers`; if a key with the same name exists, **use AskUserQuestion to let the user choose: overwrite / rename / cancel**
+- Show the final snippet to the user for confirmation before writing
+- Output the absolute path of the config file after writing
 
-### Step 8：收尾
-- 提示用户重启对应 MCP 客户端使配置生效
-- 给出验证方式：调用 `list-servers`，或对该连接执行 `execute-command "whoami"`
+### Step 8: Wrap Up
+- Prompt the user to restart the corresponding MCP client for the configuration to take effect
+- Provide a verification method: call `list-servers`, or run `execute-command "whoami"` on the connection
 
-## 速查表
+## Quick Reference
 
-| 场景 | 关键参数 |
+| Scenario | Key parameters |
 |---|---|
-| 账号密码 | `--host --port --username --password` |
-| 私钥（可带 passphrase） | `--host --port --username --privateKey [--passphrase]` |
-| 复用 ssh config 别名 | `--host <alias>` (+可选 `--ssh-config-file`) |
-| SOCKS 代理 | `--socksProxy socks://user:pwd@host:port` |
-| 堡垒机 / 跳板机 | `--transport-mode shell --shell-ready-timeout 15000` |
-| 多连接 | `--config-file /abs/path/ssh-config.json` |
-| 2FA / MFA | `--try-keyboard`（搭配密码 + 私钥） |
-| 命令白名单 | `--whitelist "^ls( .*)?,^cat .*"` |
-| 命令黑名单 | `--blacklist "^rm .*,^shutdown.*"` |
-| 命令模板 | `--command-template "su root -c '<command>'"` |
-| 路径白名单 | `--allowed-local-paths` / `--allowed-remote-paths` |
+| Username + password | `--host --port --username --password` |
+| Private key (with optional passphrase) | `--host --port --username --privateKey [--passphrase]` |
+| Reuse ssh config alias | `--host <alias>` (+ optional `--ssh-config-file`) |
+| SOCKS proxy | `--socksProxy socks://user:pwd@host:port` |
+| Bastion host / jump server | `--transport-mode shell --shell-ready-timeout 15000` |
+| Multiple connections | `--config-file /abs/path/ssh-config.json` |
+| 2FA / MFA | `--try-keyboard` (combined with password + private key) |
+| Command whitelist | `--whitelist "^ls( .*)?,^cat .*"` |
+| Command blacklist | `--blacklist "^rm .*,^shutdown.*"` |
+| Command template | `--command-template "su root -c '<command>'"` |
+| Path whitelist | `--allowed-local-paths` / `--allowed-remote-paths` |
 
-## 常见坑
+## Common Pitfalls
 
-- ❌ 把 `"--host 192.168.1.1"` 当作一个 args 元素 → ✅ 拆成两个元素 `"--host", "192.168.1.1"`
-- ❌ 密码含 `{ } = ,` 等字符却用旧式 `--ssh "name=...,password=..."` → ✅ 改用 `--config-file` 或 JSON 形式 `--ssh`
-- ❌ `shell` 模式下还想用 `upload`/`download` → 该模式禁用 SFTP，需切回 `exec`
-- ❌ 直接覆盖用户既有 `mcpServers` 中的同名 key → 必须先读后合并，覆盖前显式确认
-- ❌ 直连生产环境却未配置 `--whitelist` / `--blacklist` → 必须主动提醒安全风险
-- ❌ 把私钥内容粘进配置 → 配置里应填**私钥文件路径**，凭据留在本地
+- ❌ Treating `"--host 192.168.1.1"` as a single args element → ✅ Split into two elements `"--host", "192.168.1.1"`
+- ❌ Password contains `{ } = ,` characters but using legacy `--ssh "name=...,password=..."` format → ✅ Switch to `--config-file` or the JSON form of `--ssh`
+- ❌ Trying to use `upload`/`download` in `shell` mode → SFTP is disabled in that mode, switch back to `exec`
+- ❌ Directly overwriting a same-named key in the user's existing `mcpServers` → must read first, then merge, and explicitly confirm before overwriting
+- ❌ Connecting directly to a production environment without configuring `--whitelist` / `--blacklist` → must proactively warn about security risks
+- ❌ Pasting private key content into the config → the config should contain the **private key file path**; credentials stay local
 
-## 输出示例
+## Output Examples
 
-最简单的账号密码场景产出：
+Simplest username + password scenario output:
 
 ```json
 {
@@ -152,7 +152,7 @@ digraph ssh_mcp_helper {
 }
 ```
 
-多连接场景产出 `ssh-config.json` + 简化的客户端配置：
+Multi-connection scenario output — `ssh-config.json` + simplified client config:
 
 ```json
 {

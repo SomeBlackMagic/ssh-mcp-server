@@ -17,7 +17,7 @@ describe('Command Line Parser', () => {
   before(() => {
     originalArgv = process.argv;
 
-    // 创建测试配置文件
+    // Create test config files
     const fixturesDir = path.join(__dirname, 'fixtures');
     if (!fs.existsSync(fixturesDir)) {
       fs.mkdirSync(fixturesDir, { recursive: true });
@@ -26,7 +26,7 @@ describe('Command Line Parser', () => {
     testConfigPath = path.join(fixturesDir, 'test-config.json');
     testSshConfigPath = path.join(fixturesDir, 'test-ssh-config');
 
-    // 创建 JSON 配置文件
+    // Create JSON config file
     fs.writeFileSync(testConfigPath, JSON.stringify({
       dev: {
         host: '192.168.1.100',
@@ -42,7 +42,7 @@ describe('Command Line Parser', () => {
       }
     }));
 
-    // 创建 SSH 配置文件
+    // Create SSH config file
     fs.writeFileSync(testSshConfigPath, `
 Host testhost
     HostName 172.16.0.1
@@ -55,18 +55,18 @@ Host testhost
   after(() => {
     process.argv = originalArgv;
 
-    // 清理测试文件
+    // Cleanup test files
     try {
       fs.unlinkSync(testConfigPath);
       fs.unlinkSync(testSshConfigPath);
       fs.rmdirSync(path.join(__dirname, 'fixtures'));
     } catch (err) {
-      // 忽略清理错误
+      // Ignore cleanup errors
     }
   });
 
-  describe('配置文件解析', () => {
-    it('应该正确解析 JSON 配置文件（对象格式）', () => {
+  describe('Config file parsing', () => {
+    it('should correctly parse JSON config file (object format)', () => {
       process.argv = ['node', 'test', '--config-file', testConfigPath];
       const result = CommandLineParser.parseArgs();
 
@@ -76,7 +76,7 @@ Host testhost
       assert.strictEqual(result.configs.prod.privateKey, path.join(os.homedir(), '.ssh', 'prod_key'));
     });
 
-    it('应该正确解析 JSON 配置文件（数组格式）', () => {
+    it('should correctly parse JSON config file (array format)', () => {
       const arrayConfigPath = path.join(__dirname, 'fixtures', 'array-config.json');
       fs.writeFileSync(arrayConfigPath, JSON.stringify([
         {
@@ -105,7 +105,7 @@ Host testhost
       fs.unlinkSync(arrayConfigPath);
     });
 
-    it('配置文件不存在时应抛出错误', () => {
+    it('should throw an error when config file does not exist', () => {
       process.argv = ['node', 'test', '--config-file', '/nonexistent/config.json'];
       assert.throws(() => {
         CommandLineParser.parseArgs();
@@ -113,8 +113,8 @@ Host testhost
     });
   });
 
-  describe('--ssh 参数解析', () => {
-    it('应该正确解析 JSON 格式的 --ssh 参数', () => {
+  describe('--ssh argument parsing', () => {
+    it('should correctly parse --ssh argument in JSON format', () => {
       const sshJson = JSON.stringify({
         name: 'test',
         host: '1.2.3.4',
@@ -134,7 +134,7 @@ Host testhost
       assert.strictEqual(result.configs.test.shellReadyTimeoutMs, 15000);
     });
 
-    it('应该正确解析旧格式的 --ssh 参数', () => {
+    it('should correctly parse --ssh argument in legacy format', () => {
       process.argv = ['node', 'test', '--ssh', 'name=legacy,host=1.2.3.4,port=22,user=legacyuser,password=legacypass'];
       const result = CommandLineParser.parseArgs();
 
@@ -142,7 +142,7 @@ Host testhost
       assert.strictEqual(result.configs.legacy.username, 'legacyuser');
     });
 
-    it('应该支持多个 --ssh 参数', () => {
+    it('should support multiple --ssh arguments', () => {
       const ssh1 = JSON.stringify({ name: 'server1', host: '1.1.1.1', port: 22, username: 'user1', password: 'pass1' });
       const ssh2 = JSON.stringify({ name: 'server2', host: '2.2.2.2', port: 22, username: 'user2', password: 'pass2' });
 
@@ -155,8 +155,8 @@ Host testhost
     });
   });
 
-  describe('单连接模式（旧格式）', () => {
-    it('应该正确解析命令行参数', () => {
+  describe('Single-connection mode (legacy format)', () => {
+    it('should correctly parse command-line arguments', () => {
       process.argv = ['node', 'test', '--host', '1.2.3.4', '--port', '22', '--username', 'testuser', '--password', 'testpass'];
       const result = CommandLineParser.parseArgs();
 
@@ -166,7 +166,7 @@ Host testhost
       assert.strictEqual(result.configs.default.password, 'testpass');
     });
 
-    it('应该正确解析位置参数', () => {
+    it('should correctly parse positional arguments', () => {
       process.argv = ['node', 'test', '1.2.3.4', '22', 'testuser', 'testpass'];
       const result = CommandLineParser.parseArgs();
 
@@ -176,7 +176,7 @@ Host testhost
       assert.strictEqual(result.configs.default.password, 'testpass');
     });
 
-    it('应该支持私钥认证', () => {
+    it('should support private key authentication', () => {
       process.argv = ['node', 'test', '--host', '1.2.3.4', '--port', '22', '--username', 'testuser', '--privateKey', '~/.ssh/id_rsa'];
       const result = CommandLineParser.parseArgs();
 
@@ -184,7 +184,7 @@ Host testhost
       assert.strictEqual(result.configs.default.password, undefined);
     });
 
-    it('缺少必需参数时应抛出错误', () => {
+    it('should throw an error when required parameters are missing', () => {
       process.argv = ['node', 'test', '--host', '1.2.3.4'];
       assert.throws(() => {
         CommandLineParser.parseArgs();
@@ -192,8 +192,8 @@ Host testhost
     });
   });
 
-  describe('SSH Config 集成', () => {
-    it('应该从 SSH config 读取连接参数', () => {
+  describe('SSH Config integration', () => {
+    it('should read connection parameters from SSH config', () => {
       process.argv = ['node', 'test', '--host', 'testhost', '--ssh-config-file', testSshConfigPath];
       const result = CommandLineParser.parseArgs();
 
@@ -203,16 +203,16 @@ Host testhost
       assert.ok(result.configs.default.privateKey.includes('.ssh/test_key'));
     });
 
-    it('命令行参数应覆盖 SSH config 值', () => {
+    it('command-line arguments should override SSH config values', () => {
       process.argv = ['node', 'test', '--host', 'testhost', '--port', '3333', '--ssh-config-file', testSshConfigPath];
       const result = CommandLineParser.parseArgs();
 
-      assert.strictEqual(result.configs.default.port, 3333); // 覆盖
-      assert.strictEqual(result.configs.default.host, '172.16.0.1'); // 从 SSH config
-      assert.strictEqual(result.configs.default.username, 'testuser'); // 从 SSH config
+      assert.strictEqual(result.configs.default.port, 3333); // overridden
+      assert.strictEqual(result.configs.default.host, '172.16.0.1'); // from SSH config
+      assert.strictEqual(result.configs.default.username, 'testuser'); // from SSH config
     });
 
-    it('应该支持 SSH config 别名 + 密码认证', () => {
+    it('should support SSH config alias + password authentication', () => {
       process.argv = ['node', 'test', '--host', 'testhost', '--password', 'mypass', '--ssh-config-file', testSshConfigPath];
       const result = CommandLineParser.parseArgs();
 
@@ -221,15 +221,15 @@ Host testhost
     });
   });
 
-  describe('命令白名单和黑名单', () => {
-    it('应该正确解析命令白名单', () => {
+  describe('Command whitelist and blacklist', () => {
+    it('should correctly parse command whitelist', () => {
       process.argv = ['node', 'test', '--host', '1.2.3.4', '--port', '22', '--username', 'user', '--password', 'pass', '--whitelist', 'ls,cat,grep'];
       const result = CommandLineParser.parseArgs();
 
       assert.deepStrictEqual(result.configs.default.commandWhitelist, ['ls', 'cat', 'grep']);
     });
 
-    it('应该正确解析命令黑名单', () => {
+    it('should correctly parse command blacklist', () => {
       process.argv = ['node', 'test', '--host', '1.2.3.4', '--port', '22', '--username', 'user', '--password', 'pass', '--blacklist', 'rm,shutdown,reboot'];
       const result = CommandLineParser.parseArgs();
 
@@ -237,8 +237,8 @@ Host testhost
     });
   });
 
-  describe('其他选项', () => {
-    it('默认 transportMode 应为 exec', () => {
+  describe('Other options', () => {
+    it('default transportMode should be exec', () => {
       process.argv = ['node', 'test', '--host', '1.2.3.4', '--port', '22', '--username', 'user', '--password', 'pass'];
       const result = CommandLineParser.parseArgs();
 
@@ -246,7 +246,7 @@ Host testhost
       assert.strictEqual(result.configs.default.shellReadyTimeoutMs, 10000);
     });
 
-    it('应该正确解析 shell transport 相关选项', () => {
+    it('should correctly parse shell transport related options', () => {
       process.argv = [
         'node',
         'test',
@@ -263,14 +263,14 @@ Host testhost
       assert.strictEqual(result.configs.default.shellReadyTimeoutMs, 15000);
     });
 
-    it('应该正确解析 --pty 选项', () => {
+    it('should correctly parse --pty option', () => {
       process.argv = ['node', 'test', '--host', '1.2.3.4', '--port', '22', '--username', 'user', '--password', 'pass', '--pty'];
       const result = CommandLineParser.parseArgs();
 
       assert.strictEqual(result.configs.default.pty, true);
     });
 
-    it('应该正确解析配置文件中的字符串 false pty', () => {
+    it('should correctly parse string false pty from config file', () => {
       const ptyConfigPath = path.join(__dirname, 'fixtures', 'pty-config.json');
       fs.writeFileSync(ptyConfigPath, JSON.stringify({
         dev: {
@@ -290,21 +290,21 @@ Host testhost
       fs.unlinkSync(ptyConfigPath);
     });
 
-    it('应该正确解析 --pre-connect 选项', () => {
+    it('should correctly parse --pre-connect option', () => {
       process.argv = ['node', 'test', '--host', '1.2.3.4', '--port', '22', '--username', 'user', '--password', 'pass', '--pre-connect'];
       const result = CommandLineParser.parseArgs();
 
       assert.strictEqual(result.preConnect, true);
     });
 
-    it('应该正确解析 SOCKS 代理', () => {
+    it('should correctly parse SOCKS proxy', () => {
       process.argv = ['node', 'test', '--host', '1.2.3.4', '--port', '22', '--username', 'user', '--password', 'pass', '--socksProxy', 'socks://proxy:1080'];
       const result = CommandLineParser.parseArgs();
 
       assert.strictEqual(result.configs.default.socksProxy, 'socks://proxy:1080');
     });
 
-    it('应该正确解析 allowed local paths', () => {
+    it('should correctly parse allowed local paths', () => {
       process.argv = ['node', 'test', '--host', '1.2.3.4', '--port', '22', '--username', 'user', '--password', 'pass', '--allowed-local-paths', './tmp,~/.ssh'];
       const result = CommandLineParser.parseArgs();
 
@@ -314,7 +314,7 @@ Host testhost
       assert.strictEqual(result.configs.default.allowedLocalPaths[1], path.join(os.homedir(), '.ssh'));
     });
 
-    it('应该正确解析 allowed remote paths', () => {
+    it('should correctly parse allowed remote paths', () => {
       process.argv = ['node', 'test', '--host', '1.2.3.4', '--port', '22', '--username', 'user', '--password', 'pass', '--allowed-remote-paths', '/var/log,/home/ops/inbox/'];
       const result = CommandLineParser.parseArgs();
 
@@ -324,12 +324,12 @@ Host testhost
       );
     });
 
-    it('相对的 allowedRemotePaths 条目应抛出错误', () => {
+    it('should throw an error for relative allowedRemotePaths entries', () => {
       process.argv = ['node', 'test', '--host', '1.2.3.4', '--port', '22', '--username', 'user', '--password', 'pass', '--allowed-remote-paths', 'var/log'];
       assert.throws(() => CommandLineParser.parseArgs(), /absolute POSIX/);
     });
 
-    it('应该正确解析配置文件中的 commandTemplate', () => {
+    it('should correctly parse commandTemplate from config file', () => {
       const templateConfigPath = path.join(__dirname, 'fixtures', 'template-config.json');
       fs.writeFileSync(templateConfigPath, JSON.stringify({
         dev: {
@@ -349,7 +349,7 @@ Host testhost
       fs.unlinkSync(templateConfigPath);
     });
 
-    it('应该支持 commandTemplate 的 <quotedCommand> 占位符', () => {
+    it('should support <quotedCommand> placeholder in commandTemplate', () => {
       const templateConfigPath = path.join(__dirname, 'fixtures', 'quoted-template-config.json');
       fs.writeFileSync(templateConfigPath, JSON.stringify({
         dev: {
@@ -369,7 +369,7 @@ Host testhost
       fs.unlinkSync(templateConfigPath);
     });
 
-    it('commandTemplate 缺少 <command> 占位符时应抛出错误', () => {
+    it('should throw an error when commandTemplate is missing <command> placeholder', () => {
       const badConfigPath = path.join(__dirname, 'fixtures', 'bad-template-config.json');
       fs.writeFileSync(badConfigPath, JSON.stringify({
         dev: {
@@ -388,20 +388,20 @@ Host testhost
     });
   });
 
-  describe('优先级测试', () => {
-    it('配置文件应优先于 --ssh 参数', () => {
+  describe('Priority tests', () => {
+    it('config file should take priority over --ssh argument', () => {
       const sshJson = JSON.stringify({ name: 'test', host: '1.1.1.1', port: 22, username: 'user1', password: 'pass1' });
       process.argv = ['node', 'test', '--config-file', testConfigPath, '--ssh', sshJson];
       const result = CommandLineParser.parseArgs();
 
-      // 应该只有配置文件中的服务器
+      // Should only contain servers from the config file
       assert.strictEqual(Object.keys(result.configs).length, 2);
       assert.ok(result.configs.dev);
       assert.ok(result.configs.prod);
       assert.ok(!result.configs.test);
     });
 
-    it('--ssh 参数应优先于单连接模式', () => {
+    it('--ssh argument should take priority over single-connection mode', () => {
       const sshJson = JSON.stringify({ name: 'test', host: '1.1.1.1', port: 22, username: 'user1', password: 'pass1' });
       process.argv = ['node', 'test', '--ssh', sshJson, '--host', '2.2.2.2', '--port', '22', '--username', 'user2', '--password', 'pass2'];
       const result = CommandLineParser.parseArgs();

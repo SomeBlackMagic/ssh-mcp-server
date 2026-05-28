@@ -1,0 +1,13 @@
+node_modules/
+build/
+.git/
+.github/
+test/
+images/
+*.md
+.gitignore
+.dockerignore
+install-systemd.sh
+run-service.sh
+skills/
+docs/

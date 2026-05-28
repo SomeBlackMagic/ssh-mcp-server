@@ -561,6 +561,133 @@ Options:
   --pre-connect       Pre-connect to all configured SSH servers on startup
 ```
 
+## 🐳 Running with Docker (HTTP Transport)
+
+The pre-built Docker image is published to GitHub Container Registry on every push to `main` and for every version tag.
+
+### Pull the image
+
+```bash
+# Latest build from main
+docker pull ghcr.io/someblackmagic/ssh-mcp-server:latest
+
+# Specific release
+docker pull ghcr.io/someblackmagic/ssh-mcp-server:1.8.2
+```
+
+### Step 1 — Create an SSH server config file
+
+Create `ssh-config.json` on the host machine (it will be mounted read-only into the container):
+
+```json
+[
+  {
+    "name": "dev",
+    "host": "192.168.1.10",
+    "port": 22,
+    "username": "alice",
+    "privateKey": "/root/.ssh/id_rsa",
+    "commandWhitelist": ["^ls", "^cat ", "^df", "^free", "^ps"]
+  },
+  {
+    "name": "prod",
+    "host": "10.0.0.5",
+    "port": 22,
+    "username": "deploy",
+    "password": "secret",
+    "commandWhitelist": ["^ls", "^systemctl status"]
+  }
+]
+```
+
+> When `privateKey` is used, the path must match the location **inside** the container. Mount your `~/.ssh` directory to `/root/.ssh` (see the `docker run` example below).
+
+### Step 2 — Start the container
+
+```bash
+docker run -d \
+  --name ssh-mcp-server \
+  -p 3001:3001 \
+  -e HTTP_API_KEY=change-me-to-a-strong-secret \
+  -v "$HOME/.ssh:/root/.ssh:ro" \
+  -v "$(pwd)/ssh-config.json:/app/ssh-config.json:ro" \
+  -e SSH_CONFIG_FILE=/app/ssh-config.json \
+  ghcr.io/someblackmagic/ssh-mcp-server:latest
+```
+
+Environment variables:
+
+| Variable | Default | Description |
+|---|---|---|
+| `HTTP_HOST` | `0.0.0.0` | Bind address |
+| `HTTP_PORT` | `3001` | HTTP port |
+| `HTTP_PATH` | `/mcp` | MCP endpoint path |
+| `HTTP_API_KEY` | *(empty)* | Bearer token for auth — set this in production |
+| `SSH_CONFIG_FILE` | *(empty)* | Absolute path inside the container to the JSON config file |
+
+Check that the server is ready:
+
+```bash
+docker logs ssh-mcp-server
+# MCP HTTP server listening on http://0.0.0.0:3001/mcp
+```
+
+### Step 3 — Connect an MCP client over HTTP
+
+**Claude Desktop** (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "ssh-mcp-server": {
+      "url": "http://localhost:3001/mcp",
+      "headers": {
+        "Authorization": "Bearer change-me-to-a-strong-secret"
+      }
+    }
+  }
+}
+```
+
+**Claude Code** (`.mcp.json` or `~/.claude.json`):
+
+```json
+{
+  "mcpServers": {
+    "ssh-mcp-server": {
+      "type": "http",
+      "url": "http://localhost:3001/mcp",
+      "headers": {
+        "Authorization": "Bearer change-me-to-a-strong-secret"
+      }
+    }
+  }
+}
+```
+
+### Docker Compose example
+
+```yaml
+services:
+  ssh-mcp-server:
+    image: ghcr.io/someblackmagic/ssh-mcp-server:latest
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      HTTP_API_KEY: change-me-to-a-strong-secret
+      SSH_CONFIG_FILE: /app/ssh-config.json
+    volumes:
+      - ~/.ssh:/root/.ssh:ro
+      - ./ssh-config.json:/app/ssh-config.json:ro
+```
+
+```bash
+docker compose up -d
+```
+
+---
+
 ## 🛡️ Security Considerations
 
 This server provides powerful capabilities to execute commands and transfer files on remote servers. To ensure it is used securely, please consider the following:
